@@ -1,0 +1,33 @@
+main.dash{display:block;max-width:1100px}
+.login{max-width:420px;margin:0 auto}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.bar p{margin:0;color:var(--muted)}
+.bar button{padding:6px 12px;font-size:.9rem}
+.tools{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;margin-bottom:12px}
+.tools>div{flex:1 1 150px}
+.tools label{margin-top:0}
+.tools button{flex:0 0 auto}
+.tablewrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:.93rem}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{background:var(--soft);font-weight:700;white-space:nowrap}
+td button{padding:5px 10px;font-size:.85rem}
+.st{display:inline-block;border-radius:99px;padding:1px 10px;font-size:.8rem;font-weight:700}
+.b-Booked{background:var(--soft);color:var(--maroon)}
+.b-Arrived{background:var(--ok-soft);color:var(--ok)}
+.b-Completed{background:var(--ok-soft);color:var(--ok)}
+.b-Done{background:var(--ok-soft);color:var(--ok)}
+.acts button{margin:2px 4px 2px 0}
+.b-Cancelled{background:var(--err-soft);color:var(--err)}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:12px 0 18px}
+.tile{background:var(--soft);border-radius:10px;padding:12px 14px;border-left:5px solid var(--gold)}
+.tile b{display:block;font:700 1.6rem Lora,Georgia,serif;color:var(--maroon)}
+.two{display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+h3.sub{font-size:1rem;margin:4px 0 6px}
+@media print{
+  header,.tabs,.bar button,.tools,#login,#toast{display:none!important}
+  body{background:#fff;color:#000}
+  .card{border:0;padding:0}
+  .tile{border:1px solid #999}
+}

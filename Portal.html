@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>University of Batangas Clinic: Student and Employee Portal</title>
+<meta name="claude:search" content="Student and employee portal of the University of Batangas clinic. After signing in with a 7-digit ID and password, new users enter their full name once, then see which doctors are on duty, check open time slots, and book or cancel clinic appointments. Maroon and yellow theme with light and dark modes.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lora:wght@600;700&family=Nunito+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><div class="in">
+  <h1>University of Batangas Clinic</h1>
+  <p>Student and employee portal. See which doctors are on duty, pick an open time, and book from your phone or laptop.</p>
+  <a class="back" href="index.html">Back to main menu</a>
+  <button type="button" id="editName" class="hdrbtn" hidden>Edit name</button>
+</div></header>
+
+<main>
+  <div>
+    <section class="card" id="idCard">
+      <h2>Sign in</h2>
+      <p class="hint" style="margin:0 0 4px">For University of Batangas students and employees.</p>
+      <label for="pid">Student ID or Employee ID</label>
+      <input id="pid" placeholder="1234567" inputmode="numeric" maxlength="7" autocomplete="username">
+      <p class="err-text" id="pidErr"></p>
+      <label for="ppass">Password</label>
+      <input id="ppass" type="password" autocomplete="current-password">
+      <p class="err-text" id="passErr"></p>
+      <button class="primary" id="verifyBtn" type="button">Sign in</button>
+      <p class="hint">Demo: ID <strong>1234501</strong> (student) or <strong>7654301</strong> (employee), password <strong>student123</strong>.</p>
+    </section>
+
+    <section class="card" id="profCard" hidden>
+      <h2 id="profTitle">Complete your profile</h2>
+      <p class="hint" style="margin:0 0 4px">Tell the clinic who you are. You only do this once for ID <strong id="profId"></strong>.</p>
+      <label for="fName">Full name</label>
+      <input id="fName" autocomplete="name" placeholder="Juan Dela Cruz">
+      <p class="err-text" id="nameErr"></p>
+      <label for="fType">I am a</label>
+      <select id="fType"><option value="student">Student</option><option value="employee">Employee</option></select>
+      <label for="fProg" id="fProgLabel">Program or course (optional)</label>
+      <input id="fProg" list="progList" placeholder="BS Information Technology">
+      <datalist id="progList"><option value="BS Information Technology"><option value="BS Nursing"><option value="BS Education"><option value="BS Business Administration"><option value="BS Engineering"></datalist>
+      <button class="primary" id="profSave" type="button">Save and continue</button>
+      <button type="button" id="profCancel" hidden style="width:100%;margin-top:8px">Cancel</button>
+      <button type="button" id="profOut" style="width:100%;margin-top:8px">Sign out</button>
+    </section>
+
+    <section class="card" id="acct" hidden>
+      <h2 id="acctName"></h2>
+      <p class="hint" id="acctSub" style="margin:0 0 12px"></p>
+      <button type="button" id="outBtn">Sign out</button>
+    </section>
+
+    <section class="card" id="myCard" hidden>
+      <h2>My appointments</h2>
+      <div id="myList"></div>
+    </section>
+  </div>
+
+  <section class="card locked" id="bookCard">
+    <h2>Pick a day and time</h2>
+    <div class="dates" id="dates" role="group" aria-label="Choose a date"></div>
+    <div id="docs"></div>
+    <div class="confirm" id="confirm" hidden>
+      <strong id="confirmText"></strong>
+      <label for="reason">Reason for visit</label>
+      <textarea id="reason" rows="2" placeholder="Example: headache since this morning"></textarea>
+      <p class="err-text" id="reasonErr"></p>
+      <button class="primary" id="bookBtn" type="button">Book appointment</button>
+    </div>
+  </section>
+</main>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script src="store.js"></script>
+<script src="portal.js"></script>
+</body>
+</html>

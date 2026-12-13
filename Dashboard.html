@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>University of Batangas Clinic: Staff Dashboard</title>
+<meta name="claude:search" content="Staff and admin dashboard for a school clinic. Staff sign in, see today's appointment queue, manage doctor duty schedules, write clinic logs with vital signs, search patient clinic records by ID, name or program, and view monthly consultation reports with CSV export and printing. Maroon and yellow theme.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lora:wght@600;700&family=Nunito+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="dashboard.css">
+</head>
+<body>
+<header><div class="in">
+  <h1>University of Batangas Clinic</h1>
+  <p id="who">Clinic staff dashboard. Sign in to continue.</p>
+  <a class="back" href="index.html">Back to main menu</a>
+<a class="stafflink" href="index.html">Back to the patient booking portal</a>
+</div></header>
+
+<main class="dash">
+  <section class="card login" id="login">
+    <h2>Clinic staff sign in</h2>
+    <p class="hint" style="margin:0 0 6px">This area holds confidential patient information. Only authorized clinic staff may sign in.</p>
+    <label for="user">Username</label>
+    <input id="user" autocomplete="username">
+    <label for="pass">Password</label>
+    <input id="pass" type="password" autocomplete="current-password">
+    <p class="err-text" id="loginErr"></p>
+    <button class="primary" id="loginBtn" type="button">Sign in</button>
+    <p class="hint">Demo accounts: <strong>clinichead</strong> or <strong>nurse</strong>, password <strong>12345678</strong>. In the real system the backend checks the password and decides the role.</p>
+  </section>
+
+  <div id="app" hidden>
+    <div class="bar"><nav class="tabs" id="tabs" style="margin:0"></nav><button type="button" id="outBtn">Sign out</button></div>
+
+    <section class="card view" id="v-queue">
+      <h2>Appointments</h2>
+      <div class="tools">
+        <div><label for="qDoc">Doctor</label><select id="qDoc"></select></div>
+        <div><label for="qWhen">Show</label><select id="qWhen"><option value="today">Today</option><option value="week" selected>Today and next 7 days</option><option value="all">All dates</option></select></div>
+        <p class="hint" id="qCount"></p>
+        <button type="button" id="resetBtn" hidden>Reset demo data</button>
+      </div>
+      <div class="tablewrap"><table><thead><tr><th>Date</th><th>Time</th><th>Patient</th><th>Program</th><th>Doctor</th><th>Reason</th><th>Status</th><th></th></tr></thead><tbody id="qBody"></tbody></table></div>
+      <div class="confirm" id="editForm" hidden>
+        <h3 class="sub" id="editWho"></h3>
+        <div class="tools">
+          <div><label for="eDoc">Doctor</label><select id="eDoc"></select></div>
+          <div><label for="eDate">Date</label><input id="eDate" type="date"></div>
+          <div><label for="eTime">Time</label><input id="eTime" type="time" step="1800"></div>
+          <div><label for="eStat">Status</label><select id="eStat"><option>Booked</option><option>Arrived</option><option>Done</option><option>Cancelled</option></select></div>
+        </div>
+        <label for="eReason">Reason for visit</label>
+        <input id="eReason">
+        <p class="hint" id="eAvail"></p>
+        <p class="err-text" id="editErr"></p>
+        <div class="tools"><button type="button" class="primary" id="editSave" style="width:auto;margin-top:0">Save changes</button><button type="button" id="editCancel">Cancel</button></div>
+      </div>
+      <div class="confirm" id="logForm" hidden>
+        <h3 class="sub" id="logWho"></h3>
+        <div class="tools">
+          <div style="flex:2 1 240px"><label for="lComp">Chief complaint</label><input id="lComp"></div>
+          <div><label for="lTemp">Temperature (°C)</label><input id="lTemp" type="number" step="0.1" inputmode="decimal"></div>
+          <div><label for="lBp">Blood pressure</label><input id="lBp" placeholder="120/80"></div>
+          <div><label for="lPulse">Pulse (bpm)</label><input id="lPulse" type="number" inputmode="numeric"></div>
+          <div><label for="lWt">Weight (kg), optional</label><input id="lWt" type="number" step="0.1" inputmode="decimal"></div>
+        </div>
+        <label for="lDx">Diagnosis and notes</label>
+        <textarea id="lDx" rows="3"></textarea>
+        <label for="lStat">Consultation status</label>
+        <select id="lStat"><option>Completed</option><option>Follow-up needed</option><option>Referred to hospital</option></select>
+        <p class="err-text" id="logErr"></p>
+        <div class="tools"><button type="button" class="primary" id="logSave" style="width:auto;margin-top:0">Save clinic log</button><button type="button" id="logCancel">Cancel</button></div>
+      </div>
+    </section>
+
+    <section class="card view" id="v-schedule" hidden>
+      <h2>Doctor duty schedules</h2>
+      <div class="tools">
+        <div><label for="sDoc">Doctor</label><select id="sDoc"></select></div>
+        <div><label for="sDay">Day</label><select id="sDay"></select></div>
+        <div><label for="sStart">Start</label><input id="sStart" type="time" value="08:00"></div>
+        <div><label for="sEnd">End</label><input id="sEnd" type="time" value="12:00"></div>
+        <div><label for="sCap">Patients per 30 min</label><input id="sCap" type="number" min="1" max="10" value="2"></div>
+        <button type="button" class="primary" id="sAdd" style="margin-top:0;width:auto">Add shift</button>
+      </div>
+      <p class="err-text" id="sErr"></p>
+      <div class="tablewrap"><table><thead><tr><th>Doctor</th><th>Day</th><th>Hours</th><th>Capacity</th><th></th></tr></thead><tbody id="sBody"></tbody></table></div>
+    </section>
+
+    <section class="card view" id="v-records" hidden>
+      <h2>Patient records</h2>
+      <p class="hint">Confidential. Only authorized clinic staff may view these records.</p>
+      <div class="tools">
+        <div style="flex:2 1 240px"><label for="rSearch">Search</label><input id="rSearch" placeholder="Student ID, name, or program"></div>
+        <div><label for="rType">Patient type</label><select id="rType"><option value="">Everyone</option><option value="student">Students</option><option value="employee">Employees</option></select></div>
+      </div>
+      <p class="hint" id="rCount"></p>
+      <div class="tablewrap"><table><thead><tr><th>Date</th><th>ID</th><th>Name</th><th>Program</th><th>Chief complaint</th><th>Diagnosis</th><th>Doctor</th><th>Vitals</th><th>Status</th></tr></thead><tbody id="rBody"></tbody></table></div>
+    </section>
+
+    <section class="card view" id="v-reports" hidden>
+      <h2>Monthly consultation report</h2>
+      <div class="tools">
+        <div><label for="mSel">Month</label><select id="mSel"></select></div>
+        <button type="button" id="csvBtn">Download CSV</button>
+        <button type="button" class="on" id="printBtn">Print report</button>
+      </div>
+      <div class="tiles" id="tiles"></div>
+      <div class="two">
+        <div><h3 class="sub">By doctor</h3><table><tbody id="byDoc"></tbody></table></div>
+        <div><h3 class="sub">By program</h3><table><tbody id="byProg"></tbody></table></div>
+        <div><h3 class="sub">Most common diagnoses</h3><table><tbody id="byDx"></tbody></table></div>
+      </div>
+    </section>
+  </div>
+</main>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script src="store.js"></script>
+<script src="dashboard.js"></script>
+</body>
+</html>
