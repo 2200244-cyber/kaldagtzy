@@ -6,22 +6,7 @@ const fmt = k => new Date(k + "T00:00:00").toLocaleDateString("en-PH", {month:"s
 const DOCS = [{id:1,name:"Dr. Maria Reyes"},{id:2,name:"Dr. Paolo Santos"},{id:3,name:"Dr. Liza Cruz"}];
 const dn = id => (DOCS.find(d => d.id == id) || {}).name || "";
 const DAYN = ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
-const PEOPLE = [
- ["1234501","Ana Villanueva","student","BS Information Technology"],["1234502","Marco Dizon","student","BS Nursing"],
- ["1234503","Bea Santiago","student","BS Education"],["1234504","Carlo Mendoza","student","BS Engineering"],
- ["1234505","Dana Ramos","student","BS Business Administration"],["1234506","Ethan Lim","student","BS Information Technology"],
- ["1234507","Faith Aquino","student","BS Nursing"],["1234508","Gio Bautista","student","BS Education"],
- ["7654301","Mrs. Helen Garcia","employee",null],["7654302","Mr. Ramon Torres","employee",null],
- ["7654303","Ms. Irene Navarro","employee",null],["1234509","Jules Castillo","student","BS Engineering"]
-].map(p => ({id:p[0], name:p[1], type:p[2], prog:p[3]}));
-const CASES = [["Headache","Tension headache"],["Fever and cough","Upper respiratory infection"],["Stomach pain","Gastritis"],["Toothache","Dental caries",3],["Dizziness","Low blood pressure"],["Skin rash","Contact dermatitis"],["Sprained ankle","Mild ankle sprain"]];
-let seed = 11; const rnd = () => (seed = (seed*1664525 + 1013904223) >>> 0) / 4294967296;
-const pick = a => a[Math.floor(rnd()*a.length)];
-const records = Array.from({length:70}, () => {
-  const p = pick(PEOPLE), c = pick(CASES), d = new Date(); d.setDate(d.getDate() - 1 - Math.floor(rnd()*150));
-  return {date:key(d), ...p, complaint:c[0], dx:c[1], doc:c[2] || pick([1,2]), temp:(36.2 + rnd()*2).toFixed(1), bp:pick(["110/70","120/80","100/65","118/76"]), pulse:62 + Math.floor(rnd()*35), wt:"", status:"Completed"};
-}).sort((a,b) => b.date.localeCompare(a.date));
-records.unshift(...STORE.logs());   // clinic logs saved earlier on this computer
+const records = [...STORE.logs()];   // real clinic logs only: a record is created when an appointment is marked as done
 let shifts = []; let sid = 1;
 DOCS.forEach(d => (d.id===1 ? [1,2,3,4,5] : d.id===2 ? [1,3,5] : [2,4]).forEach(day =>
   shifts.push({id:sid++, doc:d.id, day, s:d.id===2 ? "13:00" : "08:00", e:d.id===2 ? "17:00" : "12:00", cap:2})));
@@ -98,15 +83,14 @@ function renderQueue() {
   $("qCount").textContent = `${n("Booked")} waiting, ${n("Arrived")} arrived, ${n("Done")} done`;
   $("qBody").innerHTML = list.length ? list.map(a => {
     const open = a.status === "Booked" || a.status === "Arrived", btn = (k, label, cls = "") => `<button type="button" class="${cls}" data-a="${a.id}" data-k="${k}">${label}</button>`;
-    return `<tr><td>${fmt(a.date)}</td><td>${a.time}</td><td><strong>${esc(a.name)}</strong><br>${esc(a.pid)}</td><td>${esc(a.program || "Employee")}</td><td>${esc(dn(a.doctorId))}</td><td>${esc(a.reason)}</td><td><span class="st b-${a.status}">${a.status}</span></td><td class="acts">${open ? btn("edit","Edit") : ""}${a.status === "Booked" ? btn("arrive","Mark arrived") : ""}${a.status === "Arrived" ? btn("log","Write clinic log","on") : ""}${open ? btn("done","Mark done") : ""}</td></tr>`;
+    return `<tr><td>${fmt(a.date)}</td><td>${a.time}</td><td><strong>${esc(a.name)}</strong><br>${esc(a.pid)}</td><td>${esc(a.program || "Employee")}</td><td>${esc(dn(a.doctorId))}</td><td>${esc(a.reason)}</td><td><span class="st b-${a.status}">${a.status}</span></td><td class="acts">${open ? btn("edit","Edit") : ""}${a.status === "Booked" ? btn("arrive","Mark arrived") : ""}${open ? btn("log","Mark done", a.status === "Arrived" ? "on" : "") : ""}${a.status === "Done" && !records.some(r => r.apptId === a.id || (!r.apptId && r.id === a.pid)) ? btn("log","Add missing log","on") : ""}</td></tr>`;
   }).join("") : '<tr><td colspan="8">No appointments for this filter.</td></tr>';
   $("qBody").querySelectorAll("button").forEach(b => b.onclick = () => {
     const a = STORE.appts().find(x => x.id === b.dataset.a); if (!a) return renderQueue();
     const k = b.dataset.k;
     if (k === "edit") return openEdit(a);
     if (k === "log") return openLog(a);
-    STORE.updateAppt(a.id, { status: k === "arrive" ? "Arrived" : "Done" });
-    toast(k === "arrive" ? "Patient marked as arrived." : "Appointment marked as done.", true); renderQueue();
+    STORE.updateAppt(a.id, { status:"Arrived" }); toast("Patient marked as arrived.", true); renderQueue();
   });
 }
 
@@ -144,7 +128,7 @@ $("editSave").onclick = () => {
 /* ---- clinic log entry (becomes a record when saved) ---- */
 let logFor = null;
 function openLog(a) {
-  logFor = a; $("editForm").hidden = true; $("logWho").textContent = `Clinic log for ${a.name} (ID ${a.pid}), ${dn(a.doctorId)}`;
+  logFor = a; $("editForm").hidden = true; $("logWho").textContent = `${a.status === "Done" ? "Add the missing clinic log for" : "Complete the clinic log to mark as done:"} ${a.name} (ID ${a.pid}), ${dn(a.doctorId)}`;
   $("lComp").value = a.reason; ["lTemp","lBp","lPulse","lWt","lDx"].forEach(i => $(i).value = ""); $("lStat").value = "Completed";
   $("logErr").textContent = ""; $("logForm").hidden = false; $("logForm").scrollIntoView({behavior:"smooth", block:"center"});
 }
@@ -160,9 +144,9 @@ $("logSave").onclick = () => {
   if (dx.length < 5) errs.push("Enter the diagnosis or notes.");
   $("logErr").innerHTML = errs.map(esc).join("<br>"); if (errs.length) return;
   const a = logFor;
-  const rec = {date:key(new Date()), id:a.pid, name:a.name, type:a.type, prog:a.program, complaint:comp, dx, doc:a.doctorId, temp:t.toFixed(1), bp, pulse:pr, wt, status:$("lStat").value, by:session.name};
+  const rec = {apptId:a.id, date:a.status === "Done" ? a.date : key(new Date()), id:a.pid, name:a.name, type:a.type, prog:a.program, complaint:comp, dx, doc:a.doctorId, temp:t.toFixed(1), bp, pulse:pr, wt, status:$("lStat").value, by:session.name};
   records.unshift(rec); STORE.addLog(rec);
-  STORE.updateAppt(a.id, { status:"Done" }); $("logForm").hidden = true; logFor = null; toast("Clinic log saved and added to the records.", true); renderQueue();
+  STORE.updateAppt(a.id, { status:"Done" }); $("logForm").hidden = true; logFor = null; toast("Marked as done and added to patient records.", true); renderQueue();
 };
 
 /* ---- doctor schedules ---- */
@@ -194,7 +178,7 @@ function renderRecords() {
   const q = $("rSearch").value.trim().toLowerCase(), t = $("rType").value;
   const list = records.filter(r => (!t || r.type === t) && (!q || [r.id, r.name, r.prog || "employee"].some(v => String(v).toLowerCase().includes(q))));
   $("rCount").textContent = `${list.length} record${list.length === 1 ? "" : "s"} found`;
-  $("rBody").innerHTML = list.length ? list.slice(0,100).map(r => `<tr><td>${fmt(r.date)}</td><td>${esc(r.id)}</td><td>${esc(r.name)}</td><td>${esc(r.prog || "Employee")}</td><td>${esc(r.complaint)}</td><td>${esc(r.dx)}</td><td>${esc(dn(r.doc))}</td><td>${r.temp}°C, ${esc(r.bp)}, ${r.pulse} bpm</td><td>${esc(r.status)}</td></tr>`).join("") : '<tr><td colspan="9">No records match. Check the ID or try part of the name.</td></tr>';
+  $("rBody").innerHTML = list.length ? list.slice(0,100).map(r => `<tr><td>${fmt(r.date)}</td><td>${esc(r.id)}</td><td>${esc(r.name)}</td><td>${esc(r.prog || "Employee")}</td><td>${esc(r.complaint)}</td><td>${esc(r.dx)}</td><td>${esc(dn(r.doc))}</td><td>${r.temp}°C, ${esc(r.bp)}, ${r.pulse} bpm</td><td>${esc(r.status)}</td></tr>`).join("") : `<tr><td colspan="9">${records.length ? "No records match. Check the ID or try part of the name." : "No patient records yet. A record is created when an appointment is marked as done."}</td></tr>`;
 }
 
 /* ---- monthly report ---- */
